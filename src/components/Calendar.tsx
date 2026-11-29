@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { RiArrowLeftSLine, RiArrowRightSLine } from "react-icons/ri";
 import TimePicker from "./TimePicker";
-import type { DateTimePickerProps } from "./DateTimePicker";
 
 export const months: string[] = [
   "January",
@@ -28,9 +27,19 @@ export const weekDays: string[] = [
   "Sat",
 ];
 
+interface CalendarProps {
+  selectedDate: Date | null;
+  onDateChange: (value: Date | null) => void;
+  onTimeChange: (value: string) => void;
+  isOpen: React.Dispatch<React.SetStateAction<boolean>>;
+}
 
-
-const Calendar = ( {onChange}:DateTimePickerProps ) => {
+const Calendar = ({
+  onDateChange,
+  onTimeChange,
+  isOpen,
+  selectedDate,
+}: CalendarProps) => {
   const currentDate: Date = new Date();
 
   const [currentMonth, setCurrentMonth] = useState<number>(
@@ -40,8 +49,6 @@ const Calendar = ( {onChange}:DateTimePickerProps ) => {
   const [currentYear, setCurrentYear] = useState<number>(
     new Date().getFullYear(),
   );
-
-  const [selectedDate, setSelectedDate] = useState<Date>(currentDate);
 
   const [showTimePicker, setShowTimePicker] = useState<boolean>(false);
 
@@ -53,7 +60,7 @@ const Calendar = ( {onChange}:DateTimePickerProps ) => {
 
   const firstDay = new Date(currentYear, currentMonth, 1).getDay();
 
-  const calendarDays: number[] = [
+  const calendarDays: (number | null)[] = [
     ...Array(firstDay).fill(null),
     ...Array.from({ length: totalDays }, (_, index) => index + 1),
   ];
@@ -79,20 +86,26 @@ const Calendar = ( {onChange}:DateTimePickerProps ) => {
     );
   };
 
+  const isSelectedDate = (day: number): boolean => {
+    return (
+      selectedDate !== null &&
+      day === selectedDate.getDate() &&
+      currentMonth === selectedDate.getMonth() &&
+      currentYear === selectedDate.getFullYear()
+    );
+  };
+
   const handleTimePicker = (day: number): void => {
     const clickedDate = new Date(currentYear, currentMonth, day);
     const today = new Date();
 
-    if (clickedDate >= today || isToday(clickedDate, today)) {
-      setSelectedDate(clickedDate);
-      onChange(clickedDate);
+    if (isToday(clickedDate, today) || clickedDate > today) {
+      onDateChange(clickedDate);
       setShowTimePicker(true);
     } else {
       alert(`Cannot create a Task for the Past date, 
 Please select a Future Date for creating a Task`);
     }
-    
-  
   };
 
   return (
@@ -126,23 +139,38 @@ Please select a Future Date for creating a Task`);
       <main className="grid grid-cols-7 gap-1 justify-center items-center">
         {calendarDays.map((day, index) => (
           <div key={index} className="flex justify-center">
-            <span
-              onClick={() => handleTimePicker(day)}
-              className={
-                day === currentDate.getDate() &&
-                currentMonth === currentDate.getMonth() &&
-                currentYear === currentDate.getFullYear()
-                  ? "bg-sky-200 w-8 h-8 flex justify-center items-center rounded-lg font-semibold cursor-pointer"
-                  : "hover:bg-sky-100 w-8 h-8 flex justify-center items-center rounded-lg cursor-pointer"
-              }
-            >
-              {day !== null ? day : ""}
-            </span>
+            {day !== null && (
+              <button
+                type="button"
+                onClick={() => handleTimePicker(day)}
+                className={`
+                        w-8 h-8 flex justify-center items-center rounded-lg cursor-pointer
+                        ${
+                          isSelectedDate(day)
+                            ? "bg-sky-300 font-bold text-sky-900"
+                            : isToday(
+                                  new Date(currentYear, currentMonth, day),
+                                  currentDate,
+                                )
+                              ? "bg-sky-100 font-semibold text-sky-700"
+                              : "hover:bg-sky-100"
+                        }
+                            `}
+              >
+                {day}
+              </button>
+            )}
           </div>
         ))}
       </main>
-      {showTimePicker && (
-        <TimePicker selectedDate={selectedDate} selectedDay={weekDays} />
+      {showTimePicker && selectedDate !== null && (
+        <TimePicker
+          selectedDate={selectedDate}
+          selectedDay={weekDays}
+          onTimeChange={onTimeChange}
+          showTimePicker={setShowTimePicker}
+          isOpen={isOpen}
+        />
       )}
     </div>
   );

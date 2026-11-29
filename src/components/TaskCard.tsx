@@ -3,7 +3,8 @@ import PriorityDropdown from "./PriorityDropdown";
 import { RiCloseLine } from "react-icons/ri";
 import ClickAwayListener from "@mui/material/ClickAwayListener";
 import toast from "react-hot-toast";
-import { useState } from "react";
+import { useContext, useState } from "react";
+import { TaskContext } from "./UserContext";
 
 interface Props {
   setIsClicked: React.Dispatch<React.SetStateAction<boolean>>;
@@ -32,16 +33,54 @@ const TaskCard = ({ setIsClicked }: Props) => {
     time: ""
   });
 
-  const handleTaskNameChange = (
-    e: React.ChangeEvent<HTMLInputElement>,
-  ): void => {
-    setNewTask((prev) => ({ ...prev, name: e.target.value }));
+  const {taskDetails, setTaskDetails} = useContext(TaskContext)
+
+  const handleTaskNameChange = (e: React.ChangeEvent<HTMLInputElement>): void => {
+    const nameValue = e.target.value
+
+    if(nameValue.length > 50){
+      toast.error("Task name cannot exceed 50 Characters")
+      return
+    }
+    
+    setNewTask( prev => ( {...prev, name: nameValue} ) )
   };
 
   const handleAddTask = () => {
+    if(!newTask.name.trim()){
+      toast.error("Please enter a Task name")
+      return
+    }
+
+    if(!newTask.priority){
+      toast.error("Please select Priority of the Event")
+      return
+    }
+
+    if(!newTask.date){
+      toast.error("Please Select a Date for the Event")
+      return
+    }
+
+    if(!newTask.time){
+      toast.error("Please select a time for the Event")
+      return
+    }
+
+    const task = {
+      id:Date.now(),
+      name: newTask.name.trim(),
+      time: newTask.time,
+      priority:newTask.priority,
+      date: newTask.date!.toLocaleDateString("en-IN",{
+        day: "2-digit",
+        month: "short",
+        year: "numeric"
+      })
+    }
+    setTaskDetails( prev => [...prev, task] )
     toast.success("Task added successfully");
     setIsClicked(false);
-    console.log(Date.now());
   };
 
   return (
@@ -89,8 +128,13 @@ const TaskCard = ({ setIsClicked }: Props) => {
                     Deadline
                   </label>
                   <DateTimePicker
-                    onChange={(value) =>
+                  selectedDate={newTask.date}
+                  selectedTime={newTask.time}
+                    onDateChange={(value) =>
                       setNewTask((prev) => ({ ...prev, date: value }))
+                    }
+                    onTimeChange={
+                      value => setNewTask( prev=> ( {...prev, time: value} ) )
                     }
                   />
                 </div>

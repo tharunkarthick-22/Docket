@@ -1,7 +1,6 @@
-import { useContext, useState } from "react";
+import { useState } from "react";
 import { RiArrowDownSLine } from "react-icons/ri";
 import ClickAwayListener from "@mui/material/ClickAwayListener";
-import { TaskContext } from "./UserContext";
 
 type PriorityValue = "high" | "medium" | "low";
 
@@ -27,15 +26,11 @@ const PriorityDropdown = ({ onChange }: Props) => {
     { label: "Low", value: "low" },
   ];
 
-  const { taskDetails, setTaskDetails } = useContext(TaskContext);
 
   const handleSelect = (option: Priority) => {
     setSelectedValue(option.label);
-    setTaskDetails(
-    taskDetails.map((task) => ({ ...task, priority: option.value })),
-    );
     setIsDropdownVisible(false);
-    onChange(option.value)
+    onChange(option.label)
   };
 
   const Dropdown: React.JSX.Element = (

@@ -8,6 +8,8 @@ const Content: React.FC = () => {
 
   const {taskDetails, setTaskDetails} = useContext(TaskContext)
 
+  console.log(taskDetails)
+
   return (
     <div className="my-6 relative">
       <div className="flex justify-between">

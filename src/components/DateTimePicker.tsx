@@ -3,12 +3,19 @@ import { RiCalendarLine } from "react-icons/ri";
 import Calendar from "./Calendar";
 import ClickAwayListener from "@mui/material/ClickAwayListener";
 
-export interface DateTimePickerProps{
-  onChange: (value:Date | null )=> void
+export interface DateTimePickerProps {
+  onDateChange: (value: Date | null) => void;
+  onTimeChange: (value: string) => void;
+  selectedDate: Date | null;
+  selectedTime: string;
 }
 
-
-const DateTimePicker = ({onChange}:DateTimePickerProps) => {
+const DateTimePicker = ({
+  onDateChange,
+  onTimeChange,
+  selectedDate,
+  selectedTime,
+}: DateTimePickerProps) => {
   const [isOpen, setIsOpen] = useState<boolean>(false);
 
   return (
@@ -20,10 +27,21 @@ const DateTimePicker = ({onChange}:DateTimePickerProps) => {
             onClick={() => setIsOpen(!isOpen)}
             className="cursor-pointer w-full border border-slate-300 px-2 py-1 rounded-md flex justify-between items-center"
           >
-            <span>Date</span>
+            <span>
+              {selectedDate
+                ? `${selectedDate.toLocaleDateString()}${selectedTime ? ` at ${selectedTime}` : ""}`
+                : "Select Date & Time"}
+            </span>
             <RiCalendarLine />
           </button>
-          {isOpen && <Calendar onChange={onChange}/>}
+          {isOpen && (
+            <Calendar
+              selectedDate={selectedDate}
+              isOpen={setIsOpen}
+              onDateChange={onDateChange}
+              onTimeChange={onTimeChange}
+            />
+          )}
         </div>
       </div>
     </ClickAwayListener>
