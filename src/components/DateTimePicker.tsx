@@ -18,6 +18,16 @@ const DateTimePicker = ({
 }: DateTimePickerProps) => {
   const [isOpen, setIsOpen] = useState<boolean>(false);
 
+  const formatTime = (time:string)=>{
+    const [h,m] = time.split(":").map(Number)
+
+    const period = h>12 ? "PM" : "AM"
+
+    const formattedHours = h%12 || 12
+
+    return `${String(formattedHours).padStart(2,"0")}:${String(m).padStart(2,"0")} ${period}`
+  }
+
   return (
     <ClickAwayListener onClickAway={() => setIsOpen(false)}>
       <div className="outline-0">
@@ -29,7 +39,7 @@ const DateTimePicker = ({
           >
             <span>
               {selectedDate
-                ? `${selectedDate.toLocaleDateString()}${selectedTime ? ` at ${selectedTime}` : ""}`
+                ? `${selectedDate.toLocaleDateString()}${selectedTime ? ` at ${formatTime(selectedTime)}` : ""}`
                 : "Select Date & Time"}
             </span>
             <RiCalendarLine />

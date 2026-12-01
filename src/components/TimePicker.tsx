@@ -4,34 +4,55 @@ import { months } from "./Calendar.tsx";
 interface Props {
   selectedDate: Date;
   selectedDay: string[];
-  onTimeChange: (value:string)=>void ;
-  showTimePicker:React.Dispatch<React.SetStateAction<boolean>>;
-  isOpen:React.Dispatch<React.SetStateAction<boolean>>
+  onTimeChange: (value: string) => void;
+  showTimePicker: React.Dispatch<React.SetStateAction<boolean>>;
+  isOpen: React.Dispatch<React.SetStateAction<boolean>>;
 }
 
 const TimePicker = (props: Props) => {
-  const { selectedDate, selectedDay, onTimeChange, showTimePicker, isOpen} = props;
+  const { isOpen, onTimeChange, showTimePicker, selectedDate, selectedDay } =
+    props;
 
-  const [hours,setHours] = useState<string>("00")
-  const [minutes, setMinutes] = useState<string>("00")
+  const [hours, setHours] = useState<string>("12");
+  const [minutes, setMinutes] = useState<string>("00");
+  const [period, setPeriod] = useState<"AM" | "PM">("AM");
 
-  const handleTimeChange = ()=>{
-    const hrs= Number(hours)
-    const min = Number(minutes)
+  const handleTimeChange = () => {
+    const hrs = Number(hours);
+    const min = Number(minutes);
 
-    if(hours.trim() === "" || minutes.trim() ==="" || !Number.isInteger(hrs) || !Number.isInteger(min)|| hrs < 0 || hrs>23 || min <0 || min>59){
-      return
+    let convertedHours = hrs;
+
+    if (
+      hours.trim() === "" ||
+      minutes.trim() === "" ||
+      !Number.isInteger(hrs) ||
+      !Number.isInteger(min) ||
+      hrs < 0 ||
+      hrs > 12 ||
+      min < 0 ||
+      min > 59
+    ) {
+      alert("Please enter a valid time!");
+      return;
     }
-    else{
-      onTimeChange( `${String(hrs).padStart(2,"0")}:${String(min).padStart(2,"0")}` )
-      showTimePicker(false)
-      isOpen(false)
+
+    if (period === "AM" && hrs === 12) {
+      convertedHours = 0;
+    } else if (period === "PM" && hrs !== 12) {
+      convertedHours += 12;
     }
-  }
+
+    const formattedTime = `${String(convertedHours).padStart(2, "0")}:${String(min).padStart(2, "0")}`;
+
+    onTimeChange(formattedTime);
+    showTimePicker(false);
+    isOpen(false);
+  };
 
   return (
     <div className="absolute w-full bg-white rounded-md top-0 left-0 z-50 h-full pt-5 flex flex-col gap-2 justify-between container shadow-lg">
-      <div className= "header flex flex-wrap justify-between items-center mx-3">
+      <div className="header flex flex-wrap justify-between items-center mx-3">
         <span className="text-lg md:text-xl font-semibold">{`${selectedDay[selectedDate.getDay()]} `}</span>
         <span className="text-sm md:text-md">
           {`${selectedDate.getDate()} - ${months[selectedDate.getMonth()].slice(0, 3)}, ${selectedDate.getFullYear()}`}
@@ -43,11 +64,11 @@ const TimePicker = (props: Props) => {
           <div>
             <input
               type="number"
-              min={0}
-              max={23}
+              min={1}
+              max={12}
               step={1}
               value={hours}
-              onChange={ (e)=> setHours(e.target.value) }
+              onChange={(e) => setHours(e.target.value)}
               className="border-2 border-sky-200 rounded-md outline-0 px-2 py-1 mr-4 hover:border-blue-300 focus:border-blue-300 transistion-all duration-200 ease-in no-spinner"
             />
             <input
@@ -56,9 +77,19 @@ const TimePicker = (props: Props) => {
               max={59}
               step={1}
               value={minutes}
-              onChange={ (e)=> setMinutes(e.target.value) }
+              onChange={(e) => setMinutes(e.target.value)}
               className="border-2 border-sky-200 rounded-md outline-0 px-2 py-1 mr-4 hover:border-blue-300 focus:border-blue-300 transistion-all duration-200 ease-in no-spinner"
             />
+            <select
+              name="period"
+              id="period"
+              value={period}
+              className="border-2 border-sky-200 rounded-md outline-0 px-2 py-1 mr-4 hover:border-blue-300 focus:border-blue-300 transistion-all duration-200 ease-in no-spinner"
+              onChange={(e) => setPeriod(e.target.value as "AM" | "PM")}
+            >
+              <option value="AM">AM</option>
+              <option value="PM">PM</option>
+            </select>
           </div>
         </div>
       </div>
@@ -70,7 +101,6 @@ const TimePicker = (props: Props) => {
         >
           Confirm Time
         </button>
-        
       </div>
     </div>
   );

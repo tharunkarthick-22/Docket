@@ -10,6 +10,21 @@ const Content: React.FC = () => {
 
   console.log(taskDetails)
 
+  const timeFrame = (time:string)=>{
+    const [h, m] = time.split(":").map(Number)
+
+    const period = h>= 12 ? "PM" : "AM"
+
+    const formattedHours =  h%12 || 12
+
+    return `${String(formattedHours).padStart(2, "0")}:${String(m).padStart(2, "0")} ${period}`
+  }
+
+  const handleDelete = (id:number)=>{
+    const newListOfTasks = taskDetails.filter( task=> task.id !== id )
+    setTaskDetails(newListOfTasks)
+  }
+
   return (
     <div className="my-6 relative">
       <div className="flex justify-between">
@@ -45,7 +60,7 @@ const Content: React.FC = () => {
                 <p className="text-sm md:text-md">{task.date}</p>
               </div>
               <div className="flex gap-3 items-center">
-                <span className="text-lg md:text-xl">{`${task.time} PM`}</span>
+                <span className="text-lg md:text-xl">{timeFrame(task.time)}</span>
 
                 <div className="flex flex-col gap-1">
                   <button
@@ -57,6 +72,7 @@ const Content: React.FC = () => {
                   <button
                     type="button"
                     className="cursor-pointer hover:scale-110 ease-in duration-100"
+                    onClick={()=>handleDelete(task.id)}
                   >
                     <RiDeleteBin6Line size={25} />
                   </button>
