@@ -8,6 +8,8 @@ import { TaskContext } from "./UserContext";
 
 interface Props {
   setIsClicked: React.Dispatch<React.SetStateAction<boolean>>;
+  selectedTask: number | null;
+  isEditing: boolean
 }
 
 interface NewTask {
@@ -25,7 +27,7 @@ interface NewTask {
 //       priority: "Medium",
 //     },
 
-const TaskCard = ({ setIsClicked }: Props) => {
+const TaskCard = ({ setIsClicked, selectedTask, isEditing }: Props) => {
   const [newTask, setNewTask] = useState<NewTask>({
     name: "",
     date: null,
@@ -34,6 +36,8 @@ const TaskCard = ({ setIsClicked }: Props) => {
   });
 
   const {taskDetails, setTaskDetails} = useContext(TaskContext)
+
+  const editTask = taskDetails.find( task => task.id === selectedTask )
 
   const handleTaskNameChange = (e: React.ChangeEvent<HTMLInputElement>): void => {
     const nameValue = e.target.value

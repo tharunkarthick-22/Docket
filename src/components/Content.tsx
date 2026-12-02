@@ -6,9 +6,12 @@ import { TaskContext } from "./UserContext";
 const Content: React.FC = () => {
   const [isClicked, setIsClicked] = useState<boolean>(false);
 
+  const [isEditing, setIsEditing] = useState<boolean>(false)
+
+  const [selectedTask, setSeletcedTask] = useState<number | null>(null)
+
   const {taskDetails, setTaskDetails} = useContext(TaskContext)
 
-  console.log(taskDetails)
 
   const timeFrame = (time:string)=>{
     const [h, m] = time.split(":").map(Number)
@@ -20,9 +23,15 @@ const Content: React.FC = () => {
     return `${String(formattedHours).padStart(2, "0")}:${String(m).padStart(2, "0")} ${period}`
   }
 
-  const handleDelete = (id:number)=>{
+  const handleDelete = (id:number):void =>{
     const newListOfTasks = taskDetails.filter( task=> task.id !== id )
     setTaskDetails(newListOfTasks)
+  }
+
+  const handleEdit = (id:number):void =>{
+    setSeletcedTask(id)
+    setIsClicked(true)
+    setIsEditing(true)
   }
 
   return (
@@ -30,7 +39,7 @@ const Content: React.FC = () => {
       <div className="flex justify-between">
         <h2 className="text-2xl">Tasks</h2>
         {isClicked ? (
-          <TaskCard setIsClicked={setIsClicked} />
+          <TaskCard setIsClicked={setIsClicked} selectedTask={selectedTask} isEditing={isEditing}/>
         ) : (
           <button
             className="flex items-center bg-sky-300 gap-1 md:gap-2 p-2 rounded-md cursor-pointer"
@@ -66,6 +75,7 @@ const Content: React.FC = () => {
                   <button
                     type="button"
                     className="cursor-pointer hover:scale-110 ease-in duration-100"
+                    onClick={()=>handleEdit(task.id)}
                   >
                     <RiEditBoxLine size={25} />
                   </button>
