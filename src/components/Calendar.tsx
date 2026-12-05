@@ -32,6 +32,7 @@ interface CalendarProps {
   onDateChange: (value: Date | null) => void;
   onTimeChange: (value: string) => void;
   isOpen: React.Dispatch<React.SetStateAction<boolean>>;
+  selectedTime : string
 }
 
 const Calendar = ({
@@ -39,6 +40,7 @@ const Calendar = ({
   onTimeChange,
   isOpen,
   selectedDate,
+  selectedTime
 }: CalendarProps) => {
   const currentDate: Date = new Date();
 
@@ -170,6 +172,7 @@ Please select a Future Date for creating a Task`);
           onTimeChange={onTimeChange}
           showTimePicker={setShowTimePicker}
           isOpen={isOpen}
+          selectedTime={selectedTime}
         />
       )}
     </div>

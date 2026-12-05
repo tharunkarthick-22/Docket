@@ -8,18 +8,15 @@ const Content: React.FC = () => {
 
   const [isEditing, setIsEditing] = useState<boolean>(false)
 
-  const [selectedTask, setSeletcedTask] = useState<number | null>(null)
+  const [selectedTask, setSelectedTask] = useState<number | null>(null)
 
   const {taskDetails, setTaskDetails} = useContext(TaskContext)
 
 
   const timeFrame = (time:string)=>{
     const [h, m] = time.split(":").map(Number)
-
     const period = h>= 12 ? "PM" : "AM"
-
     const formattedHours =  h%12 || 12
-
     return `${String(formattedHours).padStart(2, "0")}:${String(m).padStart(2, "0")} ${period}`
   }
 
@@ -29,9 +26,15 @@ const Content: React.FC = () => {
   }
 
   const handleEdit = (id:number):void =>{
-    setSeletcedTask(id)
+    setSelectedTask(id)
     setIsClicked(true)
     setIsEditing(true)
+  }
+
+  const handleAddTask = ()=>{
+    setSelectedTask(null)
+    setIsEditing(false)
+    setIsClicked(true)
   }
 
   return (
@@ -39,11 +42,11 @@ const Content: React.FC = () => {
       <div className="flex justify-between">
         <h2 className="text-2xl">Tasks</h2>
         {isClicked ? (
-          <TaskCard setIsClicked={setIsClicked} selectedTask={selectedTask} isEditing={isEditing}/>
+          <TaskCard setIsClicked={setIsClicked} selectedTask={selectedTask} isEditing={isEditing} setIsEditing={setIsEditing}/>
         ) : (
           <button
             className="flex items-center bg-sky-300 gap-1 md:gap-2 p-2 rounded-md cursor-pointer"
-            onClick={()=> setIsClicked(!isClicked)}
+            onClick={handleAddTask}
           >
             <span>+</span> Add task
           </button>

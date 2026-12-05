@@ -11,14 +11,12 @@ interface Priority {
 
 interface Props {
   onChange: (value: string) => void;
+  selectedPriority : string
 }
 
-const PriorityDropdown = ({ onChange }: Props) => {
+const PriorityDropdown = ({ onChange, selectedPriority }: Props) => {
   const [isDropdownVisible, setIsDropdownVisible] = useState<boolean>(false);
 
-  const [selectedValue, setSelectedValue] = useState<PriorityValue | string>(
-    "Select Priority",
-  );
 
   const priority: Priority[] = [
     { label: "High", value: "high" },
@@ -28,7 +26,6 @@ const PriorityDropdown = ({ onChange }: Props) => {
 
 
   const handleSelect = (option: Priority) => {
-    setSelectedValue(option.label);
     setIsDropdownVisible(false);
     onChange(option.label)
   };
@@ -56,7 +53,7 @@ const PriorityDropdown = ({ onChange }: Props) => {
             onClick={() => setIsDropdownVisible(!isDropdownVisible)}
             className="flex border w-full justify-between items-center border-slate-300 outline-0 rounded-md px-2 py-1 focus:ring-slate-200 focus:border-sky-400"
           >
-            <span>{selectedValue}</span>
+            <span>{selectedPriority || "Select Priority"}</span>
             <RiArrowDownSLine />
           </button>
           {isDropdownVisible && Dropdown}

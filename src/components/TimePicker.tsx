@@ -7,15 +7,29 @@ interface Props {
   onTimeChange: (value: string) => void;
   showTimePicker: React.Dispatch<React.SetStateAction<boolean>>;
   isOpen: React.Dispatch<React.SetStateAction<boolean>>;
+  selectedTime:string
 }
 
 const TimePicker = (props: Props) => {
-  const { isOpen, onTimeChange, showTimePicker, selectedDate, selectedDay } =
+  const { isOpen, onTimeChange, showTimePicker, selectedDate, selectedDay, selectedTime } =
     props;
 
-  const [hours, setHours] = useState<string>("12");
-  const [minutes, setMinutes] = useState<string>("00");
-  const [period, setPeriod] = useState<"AM" | "PM">("AM");
+  const [hours, setHours] = useState<string>(() =>
+    selectedTime
+      ? String(Number(selectedTime.split(":")[0]) % 12 || 12)
+      : "12",
+  );
+
+  const [minutes, setMinutes] = useState<string>(() =>
+    selectedTime ? selectedTime.split(":")[1] : "00",
+  );
+
+  const [period, setPeriod] = useState<"AM" | "PM">(()=>{
+    if(!selectedTime) return "AM"
+
+    const hour = Number(selectedTime.split(":")[0])
+    return hour>=12 ? "PM" : "AM"
+  });
 
   const handleTimeChange = () => {
     const hrs = Number(hours);

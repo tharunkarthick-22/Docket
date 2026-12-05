@@ -18,15 +18,15 @@ const DateTimePicker = ({
 }: DateTimePickerProps) => {
   const [isOpen, setIsOpen] = useState<boolean>(false);
 
-  const formatTime = (time:string)=>{
-    const [h,m] = time.split(":").map(Number)
+  const formatTime = (time: string) => {
+    const [h, m] = time.split(":").map(Number);
 
-    const period = h>12 ? "PM" : "AM"
+    const period = h > 12 ? "PM" : "AM";
 
-    const formattedHours = h%12 || 12
+    const formattedHours = h % 12 || 12;
 
-    return `${String(formattedHours).padStart(2,"0")}:${String(m).padStart(2,"0")} ${period}`
-  }
+    return `${String(formattedHours).padStart(2, "0")}:${String(m).padStart(2, "0")} ${period}`;
+  };
 
   return (
     <ClickAwayListener onClickAway={() => setIsOpen(false)}>
@@ -39,7 +39,7 @@ const DateTimePicker = ({
           >
             <span>
               {selectedDate
-                ? `${selectedDate.toLocaleDateString()}${selectedTime ? ` at ${formatTime(selectedTime)}` : ""}`
+                ? `${String(selectedDate.getDate()).padStart(2, "0")} ${selectedDate.toLocaleString("en-US", { month: "short" })}, ${selectedDate.getFullYear()}${selectedTime ? ` at ${formatTime(selectedTime)}` : ""}`
                 : "Select Date & Time"}
             </span>
             <RiCalendarLine />
@@ -47,6 +47,7 @@ const DateTimePicker = ({
           {isOpen && (
             <Calendar
               selectedDate={selectedDate}
+              selectedTime={selectedTime}
               isOpen={setIsOpen}
               onDateChange={onDateChange}
               onTimeChange={onTimeChange}

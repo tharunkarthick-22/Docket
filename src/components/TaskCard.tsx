@@ -3,13 +3,14 @@ import PriorityDropdown from "./PriorityDropdown";
 import { RiCloseLine } from "react-icons/ri";
 import ClickAwayListener from "@mui/material/ClickAwayListener";
 import toast from "react-hot-toast";
-import { useContext, useState } from "react";
+import { useContext, useEffect, useState } from "react";
 import { TaskContext } from "./UserContext";
 
 interface Props {
   setIsClicked: React.Dispatch<React.SetStateAction<boolean>>;
   selectedTask: number | null;
-  isEditing: boolean
+  isEditing: boolean;
+  setIsEditing: React.Dispatch<React.SetStateAction<boolean>>
 }
 
 interface NewTask {
@@ -27,17 +28,41 @@ interface NewTask {
 //       priority: "Medium",
 //     },
 
-const TaskCard = ({ setIsClicked, selectedTask, isEditing }: Props) => {
+const TaskCard = ({ setIsClicked, selectedTask, isEditing, setIsEditing }: Props) => {
+  const {taskDetails, setTaskDetails} = useContext(TaskContext)
+  
+  const editTask = taskDetails.find( task => task.id === selectedTask )
+
+  const convertToDate = (date:string): Date =>{
+    const [day, month, year] = date.split(" ")
+    return new Date(`${month} ${day} ${year}`)
+  }
+
   const [newTask, setNewTask] = useState<NewTask>({
-    name: "",
-    date: null,
-    priority: "",
-    time: ""
+    name: editTask?.name ||  "",
+    date: editTask ? convertToDate(editTask.date) : null,
+    priority: editTask?.priority || "",
+    time: editTask?.time ||  ""
   });
 
-  const {taskDetails, setTaskDetails} = useContext(TaskContext)
-
-  const editTask = taskDetails.find( task => task.id === selectedTask )
+  useEffect( ()=>{
+    if(isEditing && editTask){
+      setNewTask({
+        name : editTask.name,
+        date : convertToDate(editTask.date),
+        priority: editTask.priority,
+        time: editTask.time
+      })
+    }
+    else{
+      setNewTask({
+        name: "",
+        date: null,
+        priority: "",
+        time: ""
+      })
+    }
+  }, [isEditing, selectedTask] )
 
   const handleTaskNameChange = (e: React.ChangeEvent<HTMLInputElement>): void => {
     const nameValue = e.target.value
@@ -72,29 +97,40 @@ const TaskCard = ({ setIsClicked, selectedTask, isEditing }: Props) => {
     }
 
     const task = {
-      id:Date.now(),
+      id:isEditing && selectedTask !== null ? selectedTask : Date.now(),
       name: newTask.name.trim(),
       time: newTask.time,
       priority:newTask.priority,
-      date: newTask.date!.toLocaleDateString("en-IN",{
-        day: "2-digit",
-        month: "short",
-        year: "numeric"
-      })
+      date: `${String(newTask.date!.getDate()).padStart(2, "0")} ${newTask.date!.toLocaleString("en-US", { month: "short" })}, ${newTask.date!.getFullYear()}`
     }
-    setTaskDetails( prev => [...prev, task] )
-    toast.success("Task added successfully");
+    
+    if(isEditing && selectedTask !== null){
+      setTaskDetails( prev => prev.map( item => item.id === selectedTask ? task : item ) )
+      toast.success("Task Updated Successfully");
+    }
+    else{
+      setTaskDetails( prev => [...prev, task] )
+      toast.success("Task Added successfully")
+    }
     setIsClicked(false);
+    setIsEditing(false)
   };
 
+  const handleClose = ()=>{
+  setIsClicked(false); 
+  setIsEditing(false)
+  }
+
+  
+
   return (
-    <ClickAwayListener onClickAway={() => setIsClicked(false)}>
+    <ClickAwayListener onClickAway={() =>handleClose() }>
       <div className="fixed inset-0 z-10 bg-black/40 flex justify-center pt-40 backdrop-blur-xs duration-150 ease-in">
         <div className="shadow-md shadow-gray-700-400-100 rounded-xl p-4 my-5 flex flex-col gap-2 w-11/12 md:w-3/4 lg:w-1/2 mt-5 h-fit bg-white">
           <div className="flex justify-between">
             <h3 className="text-xl md:text-2xl font-semibold">Task Details</h3>
             <button
-              onClick={() => setIsClicked(false)}
+              onClick={() => handleClose()}
               className="cursor-pointer outline-0"
             >
               <RiCloseLine size={25} />
@@ -122,6 +158,7 @@ const TaskCard = ({ setIsClicked, selectedTask, isEditing }: Props) => {
                     Priority
                   </label>
                   <PriorityDropdown
+                  selectedPriority = {newTask.priority}
                     onChange={(value) =>
                       setNewTask((prev) => ({ ...prev, priority: value }))
                     }
@@ -150,7 +187,7 @@ const TaskCard = ({ setIsClicked, selectedTask, isEditing }: Props) => {
               onClick={() => handleAddTask()}
               className="my-2 p-2 bg-sky-300 rounded-md hover:bg-sky-400 cursor-pointer"
             >
-              Create Task
+              { isEditing ? "Update task" : "Create Task" }
             </button>
           </div>
         </div>
