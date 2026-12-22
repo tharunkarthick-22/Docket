@@ -1,8 +1,8 @@
 import { useState } from "react";
 import Content from "./components/Content";
-import Header from "./components/Header";
 import { TaskContext, type Task } from "./components/UserContext";
 import { Toaster } from "react-hot-toast";
+import SideBar from "./components/SideBar";
 
 function App({ children }: { children: React.ReactNode }) {
   const [taskDetails, setTaskDetails] = useState<Task[]>([
@@ -32,14 +32,18 @@ function App({ children }: { children: React.ReactNode }) {
   return (
     <TaskContext.Provider value={{ taskDetails, setTaskDetails }}>
       {children}
-      <div className="w-11/12 md:w-3/4 mx-auto my-4 md:my-7">
-        <Header></Header>
-        <Content></Content>
-        <Toaster position="top-right" reverseOrder={false} />
+      <div className="flex">
+        <SideBar></SideBar>
+        <div className="flex-1 px-5 py-7">
+          <Content></Content>
+        </div>
       </div>
-      
+
+      <Toaster position="top-right" reverseOrder={false} />
     </TaskContext.Provider>
   );
 }
 
 export default App;
+
+// className="w-11/12 md:w-3/4 mx-auto my-4 md:my-7"
