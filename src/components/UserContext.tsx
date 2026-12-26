@@ -6,6 +6,7 @@ export interface Task {
   time: string;
   date: string;
   priority: string;
+  completed: boolean;
 }
 
 interface UserContext{

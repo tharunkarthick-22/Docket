@@ -60,7 +60,7 @@ const SideBar = () => {
       <div className="mb-4 flex items-center gap-2">
         <span><RiUserLine  size={40} className="bg-amber-300 p-2 rounded-full hover:bg-amber-500 cursor-pointer"/></span>
         <div className={`text-xs ${!open && 'w-0 translate-x-24'} overflow-hidden`}>
-            <p>Tharun</p>
+            <p className="text-sm font-semibold">Tharun</p>
             <p>tharun@gmail.com</p>
         </div>
       </div>

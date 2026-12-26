@@ -13,6 +13,7 @@ function App({ children }: { children: React.ReactNode }) {
       time: "15:30",
       date: "05 Aug, 2026",
       priority: "Medium",
+      completed: false
     },
     {
       id: 2,
@@ -20,6 +21,7 @@ function App({ children }: { children: React.ReactNode }) {
       time: "16:30",
       date: "05 Aug, 2026",
       priority: "High",
+      completed: false
     },
     {
       id: 3,
@@ -27,6 +29,7 @@ function App({ children }: { children: React.ReactNode }) {
       time: "16:30",
       date: "05 Aug, 2026",
       priority: "Low",
+      completed: false
     },
   ]);
 
