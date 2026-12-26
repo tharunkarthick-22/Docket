@@ -40,7 +40,7 @@ const Content: React.FC = () => {
   return (
     <div className="my-6 relative">
       <div className="flex justify-between">
-        <h2 className="text-2xl">Tasks</h2>
+        <h2 className="text-2xl py-1">Tasks</h2>
         {isClicked ? (
           <TaskCard setIsClicked={setIsClicked} selectedTask={selectedTask} isEditing={isEditing} setIsEditing={setIsEditing}/>
         ) : (

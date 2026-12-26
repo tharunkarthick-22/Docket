@@ -1,4 +1,4 @@
-import { RiMenuFoldFill } from "react-icons/ri";
+import { RiMenuUnfold4Line  } from "react-icons/ri";
 import {
   RiHome4Line,
   RiDashboardHorizontalLine,
@@ -42,23 +42,24 @@ const SideBar = () => {
         {
             open ? <h1 className="text-3xl md:text-4xl font-semibold">Docket</h1> : <h1 className="text-3xl md:text-4xl font-semibold">D</h1>
         }
-        <RiMenuFoldFill size={35} className={`cursor-pointer absolute -right-6 top-2 bg-amber-200 rounded-full p-2 ${open ? 'trans' : ''}`} onClick={()=> setOpen(!open)}/>
+        <RiMenuUnfold4Line  size={35} className={`cursor-pointer absolute -right-6 top-2 bg-amber-200 rounded-full p-2 duration-200 ${!open ? 'rotate-180' : ''}`} onClick={()=> setOpen(!open)}/>
       </div>
       <div className="flex-1">
         <ul>
           {menuItems.map((items, index) => {
             return (
-              <li key={index} className="flex gap-2 py-2 px-1 hover:bg-amber-100 duration-150 cursor-pointer rounded-md">
+              <li key={index} className="flex gap-2 py-2 px-1 hover:bg-amber-100 duration-150 cursor-pointer group rounded-md relative">
                 <span>{items.icon}</span>
-                <p>{items.label}</p>
+                <p className={`${!open && 'w-0 translate-x-24'} overflow-hidden duration-200 font-semibold`}>{items.label}</p>
+                <p className={`${open && "hidden"} absolute left-24 z-10 bg-white w-0 overflow-hidden font-semibold shadow-md rounded-md group-hover:w-fit group-hover:px-2 group-hover:py-1 group-hover:left-12`}>{items.label}</p>
               </li>
             );
           })}
         </ul>
       </div>
       <div className="mb-4 flex items-center gap-2">
-        <span><RiUserLine  size={40} className="bg-amber-300 p-2 rounded-full"/></span>
-        <div className="text-xs">
+        <span><RiUserLine  size={40} className="bg-amber-300 p-2 rounded-full hover:bg-amber-500 cursor-pointer"/></span>
+        <div className={`text-xs ${!open && 'w-0 translate-x-24'} overflow-hidden`}>
             <p>Tharun</p>
             <p>tharun@gmail.com</p>
         </div>

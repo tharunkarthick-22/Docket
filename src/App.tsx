@@ -3,6 +3,7 @@ import Content from "./components/Content";
 import { TaskContext, type Task } from "./components/UserContext";
 import { Toaster } from "react-hot-toast";
 import SideBar from "./components/SideBar";
+import Title from "./components/Title";
 
 function App({ children }: { children: React.ReactNode }) {
   const [taskDetails, setTaskDetails] = useState<Task[]>([
@@ -34,7 +35,8 @@ function App({ children }: { children: React.ReactNode }) {
       {children}
       <div className="flex">
         <SideBar></SideBar>
-        <div className="flex-1 px-5 py-7">
+        <div className="flex-1 px-5 py-4">
+          <Title />
           <Content></Content>
         </div>
       </div>
