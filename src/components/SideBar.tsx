@@ -7,11 +7,30 @@ import {
 } from "react-icons/ri";
 import { IoLogoBuffer } from "react-icons/io";
 import { FaTasks } from "react-icons/fa";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 const SideBar = () => {
 
     const [open, setOpen] = useState<boolean>(true)
+
+    useEffect( ()=>{
+      const handleResize = ()=>{
+        if(window.innerWidth < 768 ){
+          setOpen(false)
+        }
+        else{
+          setOpen(true)
+        }
+      }
+
+      handleResize()
+
+      window.addEventListener("resize", handleResize)
+
+      return ()=>{
+        window.removeEventListener("resize", handleResize)
+      }
+    }, [] )
 
   const menuItems = [
     {

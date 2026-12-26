@@ -50,8 +50,8 @@ const Content: React.FC = () => {
   const renderTask = (tasks: typeof taskDetails) => {
     if (tasks.length === 0) {
       return (
-        <div>
-          <p className="text-center">No Tasks to show, please create tasks</p>
+        <div className="flex justify-center items-center h-4/5">
+          <p className="text-lg font-medium">No Tasks to show, please create tasks</p>
         </div>
       );
     }
@@ -60,7 +60,7 @@ const Content: React.FC = () => {
       <div>
         <div
           key={task.id}
-          className={`rounded-md m-2 p-4 flex items-center gap-2 shadow-md bg-slate-50 `}
+          className={`rounded-md m-2 p-4 flex items-center gap-2 shadow-md bg-sky-200 `}
         >
           <input
             type="checkbox"
@@ -144,20 +144,18 @@ const Content: React.FC = () => {
           </button>
         )}
       </div>
-      <div className="my-5 flex flex-col gap-4">
-        <div className="border border-slate-400 rounded-lg p-3">
+      <div className={`my-5 p-2 flex flex-col gap-4 md:flex-row`}>
+        <div className="border border-slate-400 rounded-lg p-3 w-full md:flex-1 md:min-w-0">
           <div className="flex justify-between items-center px-2 py-2">
-            <h3 className="text-xl font-semibold">In Progress</h3>
-
+            <h3 className="text-xl font-semibold">In-Progress Tasks</h3>
             <span className="bg-sky-100 font-medium px-3 py-1 rounded-lg text-sm">
               {inProgressTask.length}
             </span>
           </div>
-
           {renderTask(inProgressTask)}
         </div>
-        <div className="border border-slate-400 p-3 rounded-lg">
-          <p className="font-semibold">Completed Tasks</p>
+        <div className="border border-slate-400 p-3 rounded-lg w-full md:flex-1 md:min-w-0">
+          <p className="font-semibold text-xl">Completed Tasks</p>
           {renderTask(completedTask)}
         </div>
       </div>

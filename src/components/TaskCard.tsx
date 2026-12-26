@@ -182,7 +182,7 @@ const TaskCard = ({
                 </div>
                 <div className="flex flex-col flex-[1_1_250px] gap-1">
                   <label className="font-medium" htmlFor="taskDeadline">
-                    Deadline
+                    Date & Time
                   </label>
                   <DateTimePicker
                     selectedDate={newTask.date}
@@ -214,6 +214,7 @@ const TaskCard = ({
                 Mark as Completed
               </button>
             )}
+            
           </div>
         </div>
       </div>
