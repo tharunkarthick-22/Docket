@@ -2,6 +2,10 @@ import React, { useContext, useState } from "react";
 import TaskCard from "./TaskCard";
 import { RiEditBoxLine, RiDeleteBin6Line } from "react-icons/ri";
 import { TaskContext } from "./UserContext";
+import { DragDropProvider } from "@dnd-kit/react";
+import SortableTask from "./SortableTask";
+import { move } from "@dnd-kit/helpers";
+import DroppableContainer from "./DroppableContainer";
 
 const Content: React.FC = () => {
   const [isClicked, setIsClicked] = useState<boolean>(false);
@@ -37,30 +41,54 @@ const Content: React.FC = () => {
   };
 
   const handleCompleted = (id: number): void => {
-    const updateTask = taskDetails.map((task) =>
-      task.id === id ? { ...task, completed: !task.completed } : task,
+    setTaskDetails((prev) =>
+      prev.map((task) =>
+        task.id === id ? { ...task, completed: !task.completed } : task,
+      ),
     );
-    setTaskDetails(updateTask);
+  };
+
+  const handleDragOver = (event: any) => {
+    setTaskDetails((currentTasks) => {
+      const groupedTasks = {
+        "in-progress": currentTasks.filter((task) => !task.completed),
+        completed: currentTasks.filter((task) => task.completed),
+      };
+
+      const movedTasks = move(groupedTasks, event);
+
+      return [
+        ...movedTasks["in-progress"].map((task) => ({
+          ...task,
+          completed: false,
+        })),
+        ...movedTasks.completed.map((task) => ({
+          ...task,
+          completed: true,
+        })),
+      ];
+    });
   };
 
   const inProgressTask = taskDetails.filter((task) => !task.completed);
 
   const completedTask = taskDetails.filter((task) => task.completed);
 
-  const renderTask = (tasks: typeof taskDetails) => {
+  const renderTask = (tasks: typeof taskDetails, group: string) => {
     if (tasks.length === 0) {
       return (
         <div className="flex justify-center items-center h-4/5">
-          <p className="text-lg font-medium">No Tasks to show, please create tasks</p>
+          <p className="text-md md:text-xl font-medium mb-5">
+            No Tasks to show, please create tasks
+          </p>
         </div>
       );
     }
 
-    return tasks.map((task) => (
-      <div>
+    return tasks.map((task, index) => (
+      <SortableTask key={task.id} id={task.id} index={index} group={group}>
         <div
-          key={task.id}
-          className={`rounded-md m-2 p-4 flex items-center gap-2 shadow-md bg-sky-200 `}
+          className={`rounded-md outline-0 cursor-grab m-2 p-4 flex items-center gap-2 shadow-md bg-sky-200 `}
         >
           <input
             type="checkbox"
@@ -120,7 +148,7 @@ const Content: React.FC = () => {
             </div>
           </div>
         </div>
-      </div>
+      </SortableTask>
     ));
   };
 
@@ -144,77 +172,35 @@ const Content: React.FC = () => {
           </button>
         )}
       </div>
-      <div className={`my-5 p-2 flex flex-col gap-4 md:flex-row`}>
-        <div className="border border-slate-400 rounded-lg p-3 w-full md:flex-1 md:min-w-0">
-          <div className="flex justify-between items-center px-2 py-2">
-            <h3 className="text-xl font-semibold">In-Progress Tasks</h3>
-            <span className="bg-sky-100 font-medium px-3 py-1 rounded-lg text-sm">
-              {inProgressTask.length}
-            </span>
-          </div>
-          {renderTask(inProgressTask)}
+      <DragDropProvider onDragOver={handleDragOver}>
+        <div className={`my-5 p-2 flex flex-col gap-4 md:flex-row`}>
+          <DroppableContainer id="in-progress">
+            <div className="border border-slate-400 rounded-lg p-3 w-full md:flex-1 md:min-w-0">
+              <div className="flex justify-between items-center px-2 py-2">
+                <h3 className="text-xl font-semibold">In-Progress Tasks</h3>
+                <span className="bg-sky-100 font-medium px-3 py-1 rounded-lg text-sm">
+                  {inProgressTask.length}
+                </span>
+              </div>
+              {renderTask(inProgressTask, "in-progress")}
+            </div>
+          </DroppableContainer>
+          <DroppableContainer id="completed">
+            <div className="border border-slate-400 p-3 rounded-lg w-full md:flex-1 md:min-w-0">
+              <div className="flex justify-between items-center px-2 py-2">
+              <h3 className="text-xl font-semibold">Completed Tasks</h3>
+              <span className="bg-sky-100 font-medium px-3 py-1 rounded-lg text-sm">
+                {completedTask.length}
+              </span>
+            </div>
+            {renderTask(completedTask, "in-progress")}
+            </div>
+          </DroppableContainer>
         </div>
-        <div className="border border-slate-400 p-3 rounded-lg w-full md:flex-1 md:min-w-0">
-          <p className="font-semibold text-xl">Completed Tasks</p>
-          {renderTask(completedTask)}
-        </div>
-      </div>
+      </DragDropProvider>
     </div>
   );
 };
 
 export default Content;
 
-// {taskDetails.map((task) => (
-//           <div
-//             key={task.id}
-//             className={`rounded-md m-2 p-4 flex items-center gap-2 ${
-//               task.priority === "High"
-//                 ? "bg-red-300"
-//                 : task.priority === "Medium"
-//                   ? "bg-amber-300"
-//                   : task.priority === "Low"
-//                     ? "bg-green-300"
-//                     : "bg-gray-300"
-//             }`}
-//           >
-//             <div>
-//               <input
-//                 type="checkbox"
-//                 checked={task.completed}
-//                 onChange={() => handleCompleted(task.id)}
-//                 className="w-5 h-5 accent-sky-700 cursor-pointer outline-0"
-//                 name="taskIsCompleted"
-//                 id={`task-${task.id}`}
-//               />
-//             </div>
-//             <div className="flex justify-between items-center w-full">
-//               <div className="col-span-5">
-//                 <p className="text-lg md:text-xl font-semibold">{task.name}</p>
-//                 <p className="text-sm md:text-md">{task.date}</p>
-//               </div>
-//               <div className="flex gap-3 items-center">
-//                 <span className="text-lg md:text-xl">
-//                   {timeFrame(task.time)}
-//                 </span>
-
-//                 <div className="flex flex-col gap-1">
-//                   <button
-//                     type="button"
-//                     className="cursor-pointer hover:scale-110 ease-in duration-100"
-//                     onClick={() => handleEdit(task.id)}
-//                   >
-//                     <RiEditBoxLine size={25} />
-//                   </button>
-//                   <button
-//                     type="button"
-//                     className="cursor-pointer hover:scale-110 ease-in duration-100"
-//                     onClick={() => handleDelete(task.id)}
-//                   >
-//                     <RiDeleteBin6Line size={25} />
-//                   </button>
-//                 </div>
-//               </div>
-//             </div>
-//           </div>
-//         ))}

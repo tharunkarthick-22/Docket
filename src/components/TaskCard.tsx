@@ -5,7 +5,6 @@ import ClickAwayListener from "@mui/material/ClickAwayListener";
 import toast from "react-hot-toast";
 import { useContext, useEffect, useState } from "react";
 import { TaskContext } from "./UserContext";
-import { FaS } from "react-icons/fa6";
 
 interface Props {
   setIsClicked: React.Dispatch<React.SetStateAction<boolean>>;
@@ -131,10 +130,7 @@ const TaskCard = ({
   };
 
   const handleComplete = (id: number): void => {
-    const updateTask = taskDetails.map((task) =>
-      task.id === id ? { ...task, completed: true } : task,
-    );
-    setTaskDetails(updateTask);
+    setTaskDetails(prev => prev.map( task=> task.id === id ? {...task, completed : true} : task ))
     setIsEditing(false);
     setIsClicked(false);
   };
@@ -205,7 +201,7 @@ const TaskCard = ({
             >
               {isEditing ? "Update task" : "Create Task"}
             </button>
-            {isEditing && selectedTask !== null && (
+            {isEditing && selectedTask !== null && editTask && !editTask.completed && (
               <button
                 type="button"
                 onClick={() => handleComplete(selectedTask)}
