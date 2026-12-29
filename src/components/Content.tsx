@@ -6,6 +6,7 @@ import { DragDropProvider } from "@dnd-kit/react";
 import SortableTask from "./SortableTask";
 import { move } from "@dnd-kit/helpers";
 import DroppableContainer from "./DroppableContainer";
+import Dashboard from "./Dashboard";
 
 const Content: React.FC = () => {
   const [isClicked, setIsClicked] = useState<boolean>(false);
@@ -172,8 +173,9 @@ const Content: React.FC = () => {
           </button>
         )}
       </div>
+      <Dashboard></Dashboard>
       <DragDropProvider onDragOver={handleDragOver}>
-        <div className={`my-5 p-2 flex flex-col gap-4 md:flex-row`}>
+        <div className={`my-3 p-2 flex flex-col gap-4 md:flex-row`}>
           <DroppableContainer id="in-progress">
             <div className="border border-slate-400 rounded-lg p-3 w-full md:flex-1 md:min-w-0">
               <div className="flex justify-between items-center px-2 py-2">
