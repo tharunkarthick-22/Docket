@@ -13,7 +13,7 @@ function App({ children }: { children: React.ReactNode }) {
       time: "15:30",
       date: "05 Aug, 2026",
       priority: "Medium",
-      completed: false
+      completed: false,
     },
     {
       id: 2,
@@ -21,7 +21,7 @@ function App({ children }: { children: React.ReactNode }) {
       time: "16:30",
       date: "05 Aug, 2026",
       priority: "High",
-      completed: false
+      completed: false,
     },
     {
       id: 3,
@@ -29,26 +29,26 @@ function App({ children }: { children: React.ReactNode }) {
       time: "16:30",
       date: "05 Aug, 2026",
       priority: "Low",
-      completed: false
+      completed: false,
     },
   ]);
 
   return (
-    <TaskContext.Provider value={{ taskDetails, setTaskDetails }}>
-      {children}
-      <div className="flex">
-        <SideBar></SideBar>
-        <div className="flex-1 px-5 py-4">
-          <Title />
-          <Content></Content>
-        </div>
-      </div>
+    
+        <TaskContext.Provider value={{ taskDetails, setTaskDetails }}>
+          {children}
+          <div className="flex">
+            <SideBar></SideBar>
+            <div className="flex-1 px-5 py-4">
+              <Title />
+              <Content></Content>
+            </div>
+          </div>
 
-      <Toaster position="top-right" reverseOrder={false} />
-    </TaskContext.Provider>
+          <Toaster position="top-right" reverseOrder={false} />
+        </TaskContext.Provider>
+      
   );
 }
 
 export default App;
-
-// className="w-11/12 md:w-3/4 mx-auto my-4 md:my-7"

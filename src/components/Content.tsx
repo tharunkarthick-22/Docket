@@ -177,7 +177,7 @@ const Content: React.FC = () => {
       <DragDropProvider onDragOver={handleDragOver}>
         <div className={`my-3 p-2 flex flex-col gap-4 md:flex-row`}>
           <DroppableContainer id="in-progress">
-            <div className="border border-slate-400 rounded-lg p-3 w-full md:flex-1 md:min-w-0">
+            <div className="shadow-md shadow-emerald-200 border border-emerald-200 rounded-lg p-3 w-full md:flex-1 md:min-w-0">
               <div className="flex justify-between items-center px-2 py-2">
                 <h3 className="text-xl font-semibold">In-Progress Tasks</h3>
                 <span className="bg-sky-100 font-medium px-3 py-1 rounded-lg text-sm">
@@ -188,7 +188,7 @@ const Content: React.FC = () => {
             </div>
           </DroppableContainer>
           <DroppableContainer id="completed">
-            <div className="border border-slate-400 p-3 rounded-lg w-full md:flex-1 md:min-w-0">
+            <div className="shadow-md shadow-emerald-200 border border-emerald-200 p-3 rounded-lg w-full md:flex-1 md:min-w-0">
               <div className="flex justify-between items-center px-2 py-2">
               <h3 className="text-xl font-semibold">Completed Tasks</h3>
               <span className="bg-sky-100 font-medium px-3 py-1 rounded-lg text-sm">
